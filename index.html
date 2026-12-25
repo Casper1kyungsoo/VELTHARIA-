@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090810">
+  <title>Veltharia — The Realm Beyond the Stars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="#/"><span class="brand-mark">V</span><span>VELTHARIA</span></a>
+    <nav id="mainNav" class="main-nav" aria-label="Main navigation">
+      <a href="#/" data-i18n="nav.home">Home</a>
+      <a href="#/world" data-i18n="nav.world">Our World</a>
+      <a href="#/families" data-i18n="nav.families">Families</a>
+      <a href="#/cities" data-i18n="nav.cities">Cities</a>
+    </nav>
+    <div class="header-actions">
+      <a class="quiet-link" href="#/profiles" data-i18n="nav.profiles">Profiles</a>
+      <a class="quiet-link" href="#/about" data-i18n="nav.about">About</a>
+      <a class="quiet-link" href="#/contact" data-i18n="nav.contact">Support</a>
+      <button id="languageToggle" class="language-toggle" type="button">FA</button>
+      <button id="menuToggle" class="menu-toggle" type="button" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <main id="app" class="page-shell" tabindex="-1">
+    <section class="loading-state"><span class="loader"></span><p>Entering Veltharia…</p></section>
+  </main>
+
+  <footer class="site-footer">
+    <span>♛ VELTHARIA</span>
+    <span data-i18n="footer.note">A realm shaped by bloodlines, memory and stars.</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="src/config.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
