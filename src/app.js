@@ -1,4 +1,3 @@
-
 (() => {
   const config = window.VELTHARIA_CONFIG || {};
 
@@ -34,8 +33,8 @@
         summary: "A lineage bound to the silence between stars."
       },
       {
-        slug: "calvin",
-        name: "Calvin",
+        slug: "caelvan",
+        name: "Caelvan",
         subtitle: "The First Flame",
         image: "assets/family-placeholder.svg",
         summary: "A house shaped by fire, will and endurance."
@@ -46,6 +45,13 @@
         subtitle: "The First Dream",
         image: "assets/family-placeholder.svg",
         summary: "A lineage carrying the memory of the first dream."
+      },
+      {
+        slug: "aureth",
+        name: "Aureth",
+        subtitle: "",
+        image: "assets/family-placeholder.svg",
+        summary: ""
       }
     ],
 
@@ -102,7 +108,7 @@
       "home.cities": "Five cities. One realm.",
       "home.world": "Explore our world",
       "families.title": "The Great Houses",
-      "families.intro": "Three lineages. Three origins. One intertwined history.",
+      "families.intro": "Four lineages. Four origins. One intertwined history.",
       "cities.title": "The Five Cities",
       "cities.intro": "Explore the places that shape the realm.",
       "enter": "Explore lineage",
@@ -138,7 +144,7 @@
       "home.cities": "پنج شهر؛ یک قلمرو",
       "home.world": "کاوش در جهان ما",
       "families.title": "خاندان‌های بزرگ",
-      "families.intro": "سه تبار، سه خاستگاه و تاریخی درهم‌تنیده.",
+      "families.intro": "چهار تبار، چهار خاستگاه و تاریخی درهم‌تنیده.",
       "cities.title": "پنج شهر ولثاریا",
       "cities.intro": "با مکان‌هایی آشنا شوید که این قلمرو را شکل می‌دهند.",
       "enter": "ورود به خاندان",
@@ -168,6 +174,47 @@
       "'": "&#39;"
     }[c]));
 
+  // DATA FROM SUPABASE
+  const defaults = { families: state.families, cities: state.cities };
+  let rows = [];
+  const bucket = config.storageBucket || "site-media";
+  const imageUrl = path => supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  const say = (fa, en) => state.lang === "fa" ? fa : en;
+
+  function applyTheme(theme) {
+    state.theme = { ...state.theme, ...theme };
+    const css = document.documentElement.style;
+    css.setProperty("--accent", state.theme.accent);
+    css.setProperty("--silver", state.theme.silver);
+    css.setProperty("--bg", state.theme.background);
+  }
+
+  async function loadData() {
+    if (!supabase) return;
+    const [settings, content] = await Promise.all([
+      supabase.from("site_settings").select("theme").eq("id", 1).maybeSingle(),
+      supabase.from("site_content").select("*").order("sort_order")
+    ]);
+    if (settings.data) applyTheme(settings.data.theme);
+    if (content.error) return;
+    rows = content.data;
+    buildLists();
+  }
+
+  function buildLists() {
+    for (const [key, type] of [["families", "family"], ["cities", "city"]]) {
+      const all = rows.filter(r => r.content_type === type);
+      const pick = v => v?.[state.lang] || v?.en || v?.fa || "";
+      state[key] = !all.length ? defaults[key] : all.filter(r => r.is_published).map(r => ({
+        slug: r.slug,
+        name: pick(r.title),
+        subtitle: pick(r.subtitle),
+        summary: pick(r.body),
+        image: r.image_path ? imageUrl(r.image_path) : (type === "family" ? "assets/family-placeholder.svg" : "")
+      }));
+    }
+  }
+
   // GENERAL WEBSITE
 
   function familyCard(f) {
@@ -191,6 +238,7 @@
   function cityCard(c) {
     return `
       <article class="city-card">
+        ${c.image ? `<img src="${esc(c.image)}" alt="" style="width:100%">` : ""}
         <p class="eyebrow">${esc(c.subtitle)}</p>
         <h3>${esc(c.name)}</h3>
         <p>${esc(c.summary)}</p>
@@ -621,8 +669,10 @@
         </label>
 
         <button id="applyTheme" class="primary-button">
-          ${state.lang === "fa" ? "اعمال پیش‌نمایش" : "Apply preview"}
+          ${say("ذخیره تم", "Save theme")}
         </button>
+        <button id="xmas" type="button">🎄 Christmas</button>
+        <p id="themeMessage" class="form-message"></p>
       </div>
     `;
   }
@@ -651,21 +701,90 @@
   }
 
   function contentPanel() {
+    const input = (name, label) => `<label>${label}<input name="${name}"></label>`;
     return `
-      <h1>${state.lang === "fa" ? "محتوا و صفحات" : "Content & pages"}</h1>
-
-      <p class="muted">
-        ${state.lang === "fa"
-          ? "مدیریت خاندان‌ها، شهرها و صفحات در ماژول بعدی تکمیل می‌شود."
-          : "Family, city and page editing forms will be connected in a later CMS module."}
-      </p>
-
-      <div class="admin-note">
-        ${state.lang === "fa"
-          ? "ساختار پایه آماده است؛ فرم‌های ویرایش هنوز کامل نشده‌اند."
-          : "The basic structure is ready; editing forms are not yet complete."}
-      </div>
+      <h1>${say("کارت‌ها", "Cards")}</h1>
+      <form id="cardForm" class="theme-form">
+        <label>${say("نوع", "Type")}
+          <select name="type"><option value="family">Family</option><option value="city">City</option></select>
+        </label>
+        <label>slug (english)<input name="slug" required pattern="[a-z0-9-]+"></label>
+        ${input("title", "Name")}
+        ${input("sub_fa", "زیرعنوان فارسی")}${input("sub_en", "Subtitle")}
+        ${input("body_fa", "توضیح فارسی")}${input("body_en", "Description")}
+        <label>${say("ترتیب", "Order")}<input name="sort" type="number" value="0"></label>
+        <label>${say("عکس", "Image")}<input name="image" type="file" accept="image/*"></label>
+        <label><input name="published" type="checkbox" checked> ${say("نمایش در سایت", "Published")}</label>
+        <button class="primary-button">${say("ذخیره", "Save")}</button>
+      </form>
+      <p id="cardMessage" class="form-message"></p>
+      ${rows.filter(r => r.content_type === "family" || r.content_type === "city").map(r => `
+        <p>${esc(r.content_type)}: ${esc(r.title?.en || r.slug)}
+          <button data-edit="${r.id}">${say("ویرایش", "Edit")}</button>
+          <button data-del="${r.id}">${say("حذف", "Delete")}</button>
+        </p>`).join("")}
     `;
+  }
+
+  function wireContent(profile) {
+    const form = document.getElementById("cardForm");
+    if (!form) return;
+    const msg = document.getElementById("cardMessage");
+    const reload = async () => {
+      await loadData();
+      document.getElementById("adminPanel").innerHTML = contentPanel();
+      wireContent(profile);
+    };
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const type = d.get("type");
+      const slug = d.get("slug");
+      const row = {
+        content_type: type,
+        slug,
+        title: { en: d.get("title"), fa: d.get("title") },
+        subtitle: { en: d.get("sub_en"), fa: d.get("sub_fa") },
+        body: { en: d.get("body_en"), fa: d.get("body_fa") },
+        sort_order: Number(d.get("sort")),
+        is_published: d.get("published") === "on"
+      };
+      const file = d.get("image");
+      msg.textContent = "...";
+      if (file?.size) {
+        const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+        const { error } = await supabase.storage.from(bucket).upload(path, file);
+        if (error) { msg.textContent = error.message; return; }
+        row.image_path = path;
+      }
+      const { error } = await supabase.from("site_content")
+        .upsert(row, { onConflict: "content_type,slug" });
+      if (error) { msg.textContent = error.message; return; }
+      await reload();
+    });
+
+    document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+      const r = rows.find(x => x.id === b.dataset.edit);
+      const f = form.elements;
+      f.type.value = r.content_type;
+      f.slug.value = r.slug;
+      f.title.value = r.title?.en || "";
+      f.sub_fa.value = r.subtitle?.fa || "";
+      f.sub_en.value = r.subtitle?.en || "";
+      f.body_fa.value = r.body?.fa || "";
+      f.body_en.value = r.body?.en || "";
+      f.sort.value = r.sort_order;
+      f.published.checked = r.is_published;
+      form.scrollIntoView();
+    });
+
+    document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = say("مطمئنی؟", "Sure?"); return; }
+      const { error } = await supabase.from("site_content").delete().eq("id", b.dataset.del);
+      if (error) { msg.textContent = error.message; return; }
+      await reload();
+    });
   }
 
   function adminsPanel() {
@@ -690,33 +809,26 @@
     const apply = document.getElementById("applyTheme");
 
     if (apply) {
-      apply.addEventListener("click", () => {
-        if (profile.role !== "owner" && !profile.permissions?.theme) {
-          return;
-        }
+      document.getElementById("xmas").onclick = () => {
+        document.getElementById("accentColor").value = "#c0392b";
+        document.getElementById("silverColor").value = "#f4e9c8";
+        document.getElementById("backgroundColor").value = "#07150f";
+      };
 
-        state.theme = {
+      apply.addEventListener("click", async () => {
+        applyTheme({
           accent: document.getElementById("accentColor").value,
           silver: document.getElementById("silverColor").value,
           background: document.getElementById("backgroundColor").value
-        };
-
-        document.documentElement.style.setProperty(
-          "--accent",
-          state.theme.accent
-        );
-
-        document.documentElement.style.setProperty(
-          "--silver",
-          state.theme.silver
-        );
-
-        document.documentElement.style.setProperty(
-          "--bg",
-          state.theme.background
-        );
+        });
+        const { data, error } = await supabase.from("site_settings")
+          .update({ theme: state.theme }).eq("id", 1).select();
+        document.getElementById("themeMessage").textContent =
+          error ? error.message : data.length ? say("ذخیره شد", "Saved") : say("دسترسی نداری", "Not allowed");
       });
     }
+
+    wireContent(profile);
 
     const upload = document.getElementById("uploadForm");
 
@@ -769,6 +881,8 @@
     if (languageToggle) {
       languageToggle.textContent = state.lang === "fa" ? "EN" : "FA";
     }
+
+    buildLists();
 
     if (path[0] === "admin") {
       await renderAdmin();
@@ -875,6 +989,7 @@
       }
     }
 
+    await loadData();
     await render();
   }
 
