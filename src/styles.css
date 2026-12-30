@@ -27,3 +27,15 @@ body.gate .page-shell{max-width:none;width:100%;margin:0;padding:0}
 .v-card:hover img{transform:scale(1.08)}
 body.snow::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 130px 90px,#fff,transparent),radial-gradient(2.5px 2.5px at 70px 160px,#ffffffaa,transparent);background-size:190px 200px;animation:snow 9s linear infinite}
 @keyframes snow{to{background-position:0 600px}}
+
+.v-btn:hover{background:var(--accent)}
+.v-card:hover{box-shadow:0 0 28px var(--accent)}
+
+.v-logo{width:min(26vw,130px);aspect-ratio:1;border-radius:50%;object-fit:cover}
+.v-gate{position:relative;padding-bottom:30px}
+.v-mark{text-align:center;margin-top:16px;font-family:Cinzel,serif;color:#fff}
+.v-mark h1{margin:6px 0 14px;font-size:clamp(32px,8vw,64px);text-shadow:0 0 24px #8b3dff}
+.v-gate img.v-logo{width:110px;max-height:none;height:110px}
+.v-gate .v-btn{margin-top:0}
+.v-gate>img{max-height:65vh;object-fit:contain;height:auto}
+.v-banner{display:block;width:100%;max-width:1000px;margin:20px auto;border-radius:14px}

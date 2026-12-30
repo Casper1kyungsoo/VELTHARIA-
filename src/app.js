@@ -195,6 +195,30 @@
 
   const pic = key => state.theme?.images?.[key] || `assets/${key}.jpg`;
 
+  const palettes = {
+    galaxy: ["#00010D", "#2D0140", "#A305A6"], violet: ["#0D012E", "#2D0160", "#C90AE4"],
+    red: ["#340506", "#740107", "#9C0412"], blue: ["#020746", "#011480", "#0A40F9"],
+    green: ["#11221F", "#0A563E", "#0CA46A"], orange: ["#110B0B", "#5A0E0B", "#EE8814"]
+  };
+  const pageDefaults = { velorian: "violet", caelvan: "orange", eldoria: "green", aureth: "blue", valeris: "red",
+    cities: "galaxy", market: "blue" };
+
+  function paintPage(path) {
+    const key = ["families", "cities"].includes(path[0]) && path[1] ? path[1] : path[0];
+    const name = state.theme.pages?.[key] || pageDefaults[key];
+    const p = palettes[name];
+    const art = ["velorian", "caelvan", "eldoria", "aureth"].includes(key) ? `family-${key}`
+      : key === "valeris" ? "city-valeris" : `theme-${name}`;
+    applyTheme({});
+    document.body.style.background = p
+      ? `linear-gradient(rgba(0,0,0,.35), ${p[0]} 520px), url(assets/${art}.jpg) top center / max(100%, 780px) auto no-repeat, ${p[0]}`
+      : "";
+    if (p) {
+      document.documentElement.style.setProperty("--accent", p[2]);
+      document.documentElement.style.setProperty("--bg", p[0]);
+    }
+  }
+
   function hall() {
     const card = (type, x, sub) => `
       <a class="v-card" href="#/${type === "family" ? "families" : "cities"}/${esc(x.slug)}">
@@ -205,10 +229,10 @@
       valeris: "The Capital", darkmoor: "The Stronghold", wardville: "The Noble City",
       lemoria: "The Azure Haven", elaron: "The Four Seasons" };
     const places = [["archives", "Royal Archives", "آرشیو سلطنتی"], ["academy", "The Academy", "آکادمی"],
-      ["market", "The Marketplace", "فروشگاه"], ["members", "Members", "اعضا"]];
+      ["market", "The Marketplace", "فروشگاه"], ["bank", "Central Bank", "بانک مرکزی"], ["rewards", "Honours", "جایزه‌ها"], ["identity", "Identity Registry", "ثبت هویت و شناسنامه"], ["members", "Members", "اعضا"]];
     return `
       <section class="v-hero" style="background-image:url('${esc(pic("hero"))}')">
-        <h1>VELTHARIA</h1><p>A WORLD BEYOND LEGACY.</p>
+        <img class="v-logo" src="${esc(pic("logo"))}" alt=""><h1>VELTHARIA</h1><p>A WORLD BEYOND LEGACY.</p>
         <button class="v-btn" onclick="document.getElementById('v-houses').scrollIntoView({behavior:'smooth'})">${say("کاوش در جهان", "Explore the world")}</button>
       </section>
       <h2 class="v-title" id="v-houses">${say("خاندان‌های بزرگ", "The Great Families")}</h2>
@@ -705,7 +729,9 @@
         </button>
         <button id="xmas" type="button">🎄 Christmas</button>
         <label><input id="snow" type="checkbox" ${state.theme.snow ? "checked" : ""}> ${say("بارش برف", "Snow")}</label>
-        ${["logo", "gate", "hero", "archives", "academy", "market", "members"].map(k =>
+        ${Object.keys(pageDefaults).map(k => `<label>${k}<select data-page="${k}">${Object.keys(palettes).map(n =>
+          `<option ${(state.theme.pages?.[k] || pageDefaults[k]) === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>`).join("")}
+        ${["logo", "gate", "hero", "archives", "academy", "market", "members", "bank", "rewards", "identity"].map(k =>
           `<label>${k}<input type="file" accept="image/*" data-img="${k}"></label>`).join("")}
         <p id="themeMessage" class="form-message"></p>
       </div>
@@ -844,6 +870,9 @@
     const apply = document.getElementById("applyTheme");
 
     if (apply) {
+      document.querySelectorAll("[data-page]").forEach(sel => sel.onchange = () => {
+        state.theme.pages = { ...state.theme.pages, [sel.dataset.page]: sel.value };
+      });
       document.getElementById("snow").onchange = e => applyTheme({ snow: e.target.checked });
       document.querySelectorAll("[data-img]").forEach(input => input.onchange = async () => {
         const file = input.files[0];
@@ -929,6 +958,7 @@
     }
 
     buildLists();
+    paintPage(path);
 
     if (path[0] === "admin") {
       await renderAdmin();
@@ -939,11 +969,12 @@
 
     if (!path.length) {
       app.innerHTML = `<section class="v-gate"><img src="${esc(pic("gate"))}" alt="Veltharia">
+        <div class="v-mark"><img class="v-logo" src="${esc(pic("logo"))}" alt=""><h1>VELTHARIA</h1></div>
         <a class="v-btn" href="#/home">${say("ورود به ولثاریا", "Enter Veltharia")}</a></section>`;
     } else if (path[0] === "home") {
       app.innerHTML = hall();
-    } else if (["archives", "academy", "market", "members"].includes(path[0])) {
-      app.innerHTML = collection(path[0].toUpperCase(), say("به‌زودی…", "Coming soon…"), "");
+    } else if (["archives", "academy", "market", "members", "bank", "rewards", "identity"].includes(path[0])) {
+      app.innerHTML = collection(path[0].toUpperCase(), say("به‌زودی…", "Coming soon…"), `<img class="v-banner" src="${esc(pic(path[0]))}" alt="">`);
     } else if (path[0] === "families" && path[1]) {
       app.innerHTML = detail("families", path[1]);
     } else if (path[0] === "cities" && path[1]) {
