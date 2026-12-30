@@ -1,3 +1,4 @@
+
 (() => {
   const config = window.VELTHARIA_CONFIG || {};
 
@@ -187,6 +188,35 @@
     css.setProperty("--accent", state.theme.accent);
     css.setProperty("--silver", state.theme.silver);
     css.setProperty("--bg", state.theme.background);
+    document.body.classList.toggle("snow", !!state.theme.snow);
+    const mark = document.querySelector(".brand-mark");
+    if (mark) mark.innerHTML = `<img src="${esc(pic("logo"))}" alt="">`;
+  }
+
+  const pic = key => state.theme?.images?.[key] || `assets/${key}.jpg`;
+
+  function hall() {
+    const card = (type, x, sub) => `
+      <a class="v-card" href="#/${type === "family" ? "families" : "cities"}/${esc(x.slug)}">
+        <img src="${esc(x.image)}" alt="" onerror="this.src='assets/logo.jpg'">
+        <b>${esc(x.name)}</b><small>${esc(sub || "")}</small>
+      </a>`;
+    const subs = { velorian: "Children of the Hollow Star", caelvan: "First Flame", eldoria: "First Dream",
+      valeris: "The Capital", darkmoor: "The Stronghold", wardville: "The Noble City",
+      lemoria: "The Azure Haven", elaron: "The Four Seasons" };
+    const places = [["archives", "Royal Archives", "آرشیو سلطنتی"], ["academy", "The Academy", "آکادمی"],
+      ["market", "The Marketplace", "فروشگاه"], ["members", "Members", "اعضا"]];
+    return `
+      <section class="v-hero" style="background-image:url('${esc(pic("hero"))}')">
+        <h1>VELTHARIA</h1><p>A WORLD BEYOND LEGACY.</p>
+        <button class="v-btn" onclick="document.getElementById('v-houses').scrollIntoView({behavior:'smooth'})">${say("کاوش در جهان", "Explore the world")}</button>
+      </section>
+      <h2 class="v-title" id="v-houses">${say("خاندان‌های بزرگ", "The Great Families")}</h2>
+      <div class="v-grid four">${state.families.map(f => card("family", f, f.subtitle || subs[f.slug])).join("")}</div>
+      <h2 class="v-title">${say("شهرهای ولثاریا", "The Cities of Veltharia")}</h2>
+      <div class="v-grid five">${state.cities.map(c => card("city", c, c.subtitle || subs[c.slug])).join("")}</div>
+      <div class="v-grid four v-places">${places.map(([k, en, fa]) => `
+        <a class="v-card" href="#/${k}"><img src="${esc(pic(k))}" alt=""><b>${say(fa, en)}</b></a>`).join("")}</div>`;
   }
 
   async function loadData() {
@@ -210,8 +240,10 @@
         name: pick(r.title),
         subtitle: pick(r.subtitle),
         summary: pick(r.body),
-        image: r.image_path ? imageUrl(r.image_path) : (type === "family" ? "assets/family-placeholder.svg" : "")
+        image: r.image_path ? imageUrl(r.image_path) : ""
       }));
+      state[key] = state[key].map(x => ({ ...x,
+        image: x.image && !x.image.includes("placeholder") ? x.image : `assets/${type}-${x.slug}.jpg` }));
     }
   }
 
@@ -672,6 +704,9 @@
           ${say("ذخیره تم", "Save theme")}
         </button>
         <button id="xmas" type="button">🎄 Christmas</button>
+        <label><input id="snow" type="checkbox" ${state.theme.snow ? "checked" : ""}> ${say("بارش برف", "Snow")}</label>
+        ${["logo", "gate", "hero", "archives", "academy", "market", "members"].map(k =>
+          `<label>${k}<input type="file" accept="image/*" data-img="${k}"></label>`).join("")}
         <p id="themeMessage" class="form-message"></p>
       </div>
     `;
@@ -809,6 +844,17 @@
     const apply = document.getElementById("applyTheme");
 
     if (apply) {
+      document.getElementById("snow").onchange = e => applyTheme({ snow: e.target.checked });
+      document.querySelectorAll("[data-img]").forEach(input => input.onchange = async () => {
+        const file = input.files[0];
+        const msg = document.getElementById("themeMessage");
+        if (!file) return;
+        const path = `${Date.now()}-${input.dataset.img}.${file.name.split(".").pop()}`;
+        const { error } = await supabase.storage.from(bucket).upload(path, file);
+        if (error) { msg.textContent = error.message; return; }
+        applyTheme({ images: { ...state.theme.images, [input.dataset.img]: imageUrl(path) } });
+        msg.textContent = say("آپلود شد؛ حالا «ذخیره تم» را بزن", "Uploaded. Now press Save theme");
+      });
       document.getElementById("xmas").onclick = () => {
         document.getElementById("accentColor").value = "#c0392b";
         document.getElementById("silverColor").value = "#f4e9c8";
@@ -889,8 +935,15 @@
       return;
     }
 
+    document.body.classList.toggle("gate", !path.length);
+
     if (!path.length) {
-      app.innerHTML = home();
+      app.innerHTML = `<section class="v-gate"><img src="${esc(pic("gate"))}" alt="Veltharia">
+        <a class="v-btn" href="#/home">${say("ورود به ولثاریا", "Enter Veltharia")}</a></section>`;
+    } else if (path[0] === "home") {
+      app.innerHTML = hall();
+    } else if (["archives", "academy", "market", "members"].includes(path[0])) {
+      app.innerHTML = collection(path[0].toUpperCase(), say("به‌زودی…", "Coming soon…"), "");
     } else if (path[0] === "families" && path[1]) {
       app.innerHTML = detail("families", path[1]);
     } else if (path[0] === "cities" && path[1]) {
@@ -954,6 +1007,7 @@
   // AUTH CALLBACK AND INITIAL LOAD
 
   async function startApp() {
+    applyTheme({});
     if (supabase) {
       // Wait for Supabase to process the email confirmation callback.
       const { data, error } = await supabase.auth.getSession();

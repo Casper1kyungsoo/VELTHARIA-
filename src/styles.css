@@ -3,3 +3,27 @@
 [dir=rtl] body{font-family:var(--sans)}[dir=rtl] .eyebrow{letter-spacing:.08em}[dir=rtl] .main-nav a,[dir=rtl] .quiet-link{letter-spacing:0}[dir=rtl] .hero h1,[dir=rtl] .page-intro h1,[dir=rtl] .detail-page h1{font-family:var(--sans);font-weight:500;line-height:1.5}[dir=rtl] .brand{letter-spacing:0}[dir=rtl] .admin-nav{text-align:right}
 @media(max-width:1050px){.main-nav{display:none;position:absolute;top:78px;left:20px;right:20px;padding:18px;background:#12101b;border:1px solid var(--line);flex-direction:column;align-items:flex-start}.main-nav.open{display:flex}.menu-toggle{display:block}.header-actions{gap:12px}.hero{grid-template-columns:1fr .8fr}.family-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.site-header{padding:16px 18px}.brand{font-size:11px}.quiet-link{display:none}.hero{grid-template-columns:1fr;padding:70px 0 50px;gap:20px}.hero-ornament{height:270px;grid-row:1}.sigil{width:130px;height:130px;font-size:90px}.orbit-one{width:260px}.orbit-two{width:300px}.hero-content{grid-row:2}.family-grid,.city-grid{grid-template-columns:1fr}.card-image{height:210px}.section-heading{align-items:flex-start;flex-direction:column}.page-intro{padding:70px 0 40px}.admin-shell{grid-template-columns:1fr}.admin-sidebar{display:grid;grid-template-columns:repeat(2,1fr)}.admin-sidebar .eyebrow,.admin-sidebar h2,.admin-sidebar>p:not(.eyebrow){grid-column:1/-1}.admin-nav.signout{margin-top:0}.theme-form{grid-template-columns:1fr}.theme-form button{grid-column:auto}.site-footer{flex-direction:column}.admin-stats{grid-template-columns:1fr}}
+
+.brand-mark img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+body.gate .site-header,body.gate .site-footer{display:none}
+body.gate .page-shell{max-width:none;width:100%;margin:0;padding:0}
+.v-gate{min-height:100vh;background:#08060d;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.v-gate img{width:100%;max-height:100vh;object-fit:cover}
+@media(max-width:700px){.v-gate img{height:70vh;object-position:center}}
+.v-gate .v-btn{margin-top:-70px;position:relative}
+.v-btn{display:inline-block;padding:13px 30px;border:1px solid #cfc6e6;background:rgba(40,18,70,.85);color:#fff;font-family:Cinzel,Vazirmatn,serif;text-decoration:none;cursor:pointer;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);transition:.3s}
+.v-btn:hover{background:#6b2fc4}
+.v-hero{min-height:460px;padding:40px 20px;border-radius:16px;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;box-shadow:inset 0 -120px 90px #08060d}
+.v-hero h1{font-family:Cinzel,serif;font-size:clamp(40px,9vw,90px);margin:0;text-shadow:0 0 30px #8b3dff}
+.v-title{text-align:center;font-family:Cinzel,Vazirmatn,serif;margin:56px 0 22px}
+.v-grid{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
+.v-places{margin-top:56px}
+@media(min-width:900px){.v-grid.four{grid-template-columns:repeat(4,1fr)}.v-grid.five{grid-template-columns:repeat(5,1fr)}}
+.v-card{position:relative;aspect-ratio:4/5;overflow:hidden;border:1px solid rgba(217,214,230,.45);border-radius:14px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:14px 6px;color:#fff;text-decoration:none;transition:.35s}
+.v-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.v-card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#08060df2)}
+.v-card b,.v-card small{position:relative;z-index:1;font-family:Cinzel,Vazirmatn,serif}
+.v-card:hover{transform:translateY(-6px);box-shadow:0 0 28px #8b3dffaa}
+.v-card:hover img{transform:scale(1.08)}
+body.snow::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 130px 90px,#fff,transparent),radial-gradient(2.5px 2.5px at 70px 160px,#ffffffaa,transparent);background-size:190px 200px;animation:snow 9s linear infinite}
+@keyframes snow{to{background-position:0 600px}}
