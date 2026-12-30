@@ -187,7 +187,9 @@
     const css = document.documentElement.style;
     css.setProperty("--accent", state.theme.accent);
     css.setProperty("--silver", state.theme.silver);
-    css.setProperty("--bg", state.theme.background);
+    const hex = parseInt(String(state.theme.background).slice(1), 16);
+    const dark = ((hex >> 16) + ((hex >> 8) & 255) + (hex & 255)) / 3 < 70;
+    css.setProperty("--bg", dark ? state.theme.background : "#090810");
     document.body.classList.toggle("snow", !!state.theme.snow);
     const mark = document.querySelector(".brand-mark");
     if (mark) mark.innerHTML = `<img src="${esc(pic("logo"))}" alt="">`;
@@ -207,8 +209,7 @@
     const key = ["families", "cities"].includes(path[0]) && path[1] ? path[1] : path[0];
     const name = state.theme.pages?.[key] || pageDefaults[key];
     const p = palettes[name];
-    const art = ["velorian", "caelvan", "eldoria", "aureth"].includes(key) ? `family-${key}`
-      : key === "valeris" ? "city-valeris" : `theme-${name}`;
+    const art = key === "valeris" ? "city-valeris" : `theme-${name}`;
     applyTheme({});
     document.body.style.background = p
       ? `linear-gradient(rgba(0,0,0,.35), ${p[0]} 520px), url(assets/${art}.jpg) top center / max(100%, 780px) auto no-repeat, ${p[0]}`
@@ -230,17 +231,16 @@
       lemoria: "The Azure Haven", elaron: "The Four Seasons" };
     const places = [["archives", "Royal Archives", "آرشیو سلطنتی"], ["academy", "The Academy", "آکادمی"],
       ["market", "The Marketplace", "فروشگاه"], ["bank", "Central Bank", "بانک مرکزی"], ["rewards", "Honours", "جایزه‌ها"], ["identity", "Identity Registry", "ثبت هویت و شناسنامه"], ["members", "Members", "اعضا"]];
-    return `
+    return `<div class="v-screen" data-tab="f">
       <section class="v-hero" style="background-image:url('${esc(pic("hero"))}')">
         <img class="v-logo" src="${esc(pic("logo"))}" alt=""><h1>VELTHARIA</h1><p>A WORLD BEYOND LEGACY.</p>
-        <button class="v-btn" onclick="document.getElementById('v-houses').scrollIntoView({behavior:'smooth'})">${say("کاوش در جهان", "Explore the world")}</button>
       </section>
-      <h2 class="v-title" id="v-houses">${say("خاندان‌های بزرگ", "The Great Families")}</h2>
-      <div class="v-grid four">${state.families.map(f => card("family", f, f.subtitle || subs[f.slug])).join("")}</div>
-      <h2 class="v-title">${say("شهرهای ولثاریا", "The Cities of Veltharia")}</h2>
-      <div class="v-grid five">${state.cities.map(c => card("city", c, c.subtitle || subs[c.slug])).join("")}</div>
-      <div class="v-grid four v-places">${places.map(([k, en, fa]) => `
-        <a class="v-card" href="#/${k}"><img src="${esc(pic(k))}" alt=""><b>${say(fa, en)}</b></a>`).join("")}</div>`;
+      <nav class="v-tabs">${[["f", "خاندان‌ها", "Families"], ["c", "شهرها", "Cities"], ["p", "مکان‌ها", "Places"]].map(([id, fa, en], i) =>
+        `<button class="${i ? "" : "on"}" onclick="this.parentNode.parentNode.dataset.tab='${id}';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b===this))">${say(fa, en)}</button>`).join("")}</nav>
+      <div class="v-row f">${state.families.map(f => card("family", f, f.subtitle || subs[f.slug])).join("")}</div>
+      <div class="v-row c">${state.cities.map(c => card("city", c, c.subtitle || subs[c.slug])).join("")}</div>
+      <div class="v-row p">${places.map(([k, en, fa]) => `
+        <a class="v-card" href="#/${k}"><img src="${esc(pic(k))}" alt=""><b>${say(fa, en)}</b></a>`).join("")}</div></div>`;
   }
 
   async function loadData() {
@@ -267,7 +267,7 @@
         image: r.image_path ? imageUrl(r.image_path) : ""
       }));
       state[key] = state[key].map(x => ({ ...x,
-        image: x.image && !x.image.includes("placeholder") ? x.image : `assets/${type}-${x.slug}.jpg` }));
+        image: x.image && !x.image.includes("placeholder") ? x.image : type === "family" ? "assets/logo.jpg" : `assets/city-${x.slug}.jpg` }));
     }
   }
 
@@ -966,6 +966,7 @@
     }
 
     document.body.classList.toggle("gate", !path.length);
+    document.body.classList.toggle("home", path[0] === "home");
 
     if (!path.length) {
       app.innerHTML = `<section class="v-gate"><img src="${esc(pic("gate"))}" alt="Veltharia">
